@@ -30,18 +30,19 @@ cp .env.example .env    # optional: the defaults work
 npm run dev             # http://localhost:4321
 ```
 
-| Command              | What it does                                                        |
-| -------------------- | ------------------------------------------------------------------- |
-| `npm run dev`        | Development server with hot reload                                  |
-| `npm run build`      | Production build into `dist/`                                       |
-| `npm run preview`    | Run the production build locally (reads `.env`)                     |
-| `npm run lint`       | ESLint                                                              |
-| `npm run check`      | Type-check Astro and TypeScript files                               |
-| `npm test`           | Unit tests for the status protocol, config and cache                |
-| `npm run format`     | Format with Prettier                                                |
-| `npm run check:html` | After a build, fail if a word has been glued to a link or bold text |
-| `npm run validate`   | Lint, type-check, test, build and check the built HTML in one go    |
-| `npm run art`        | Regenerate the placeholder artwork, favicon and social image        |
+| Command                 | What it does                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run dev`           | Development server with hot reload                                                        |
+| `npm run build`         | Production build into `dist/`                                                             |
+| `npm run preview`       | Run the production build locally (reads `.env`)                                           |
+| `npm run lint`          | ESLint                                                                                    |
+| `npm run check`         | Type-check Astro and TypeScript files                                                     |
+| `npm test`              | Unit tests for the status protocol, config and cache                                      |
+| `npm run format`        | Format with Prettier                                                                      |
+| `npm run check:html`    | After a build, fail on text glued to a link or bold text, or on an inline script          |
+| `npm run check:headers` | After a build, start the server and check every kind of response for the security headers |
+| `npm run validate`      | Lint, type-check, test, build and run both checks in one go                               |
+| `npm run art`           | Regenerate the placeholder artwork, favicon and social image                              |
 
 ## Project layout
 
@@ -180,7 +181,7 @@ Either way the handshake carries `PUBLIC_SERVER_ADDRESS`, exactly as a player's 
 
 ### 4. Apache
 
-`deploy/apache-cherrycreek.app.conf.example` is a complete virtual host: HTTPS with the Cloudflare Origin CA certificate, reverse proxy to the container, long-lived caching for fingerprinted assets, and security headers including a Content Security Policy. The file's header lists the commands; `apache2ctl configtest` is read-only, and `systemctl reload apache2` applies the change without dropping other sites.
+`deploy/apache-cherrycreek.app.conf.example` is a complete virtual host: HTTPS with the Cloudflare Origin CA certificate, reverse proxy to the container and long-lived caching for fingerprinted assets. Security headers are not set there: the website sends them itself (see below). The file's header lists the commands; `apache2ctl configtest` is read-only, and `systemctl reload apache2` applies the change without dropping other sites.
 
 It adds a new vhost only. It does not modify the BlueMap vhost, the Minecraft server or any other site.
 
@@ -196,18 +197,38 @@ curl -s  https://cherrycreek.app/api/status        # JSON, state "online"
 
 ```bash
 npm ci && npm run build
-HOST=127.0.0.1 PORT=18082 node dist/server/entry.mjs
+HOST=127.0.0.1 PORT=18082 node server/index.mjs
 ```
 
-`dist/` is self-contained: server dependencies are bundled in, so no `node_modules` is needed at run time.
+`dist/` is self-contained: server dependencies are bundled in, so `dist/` and `server/` are all that is needed at run time, with no `node_modules`.
+
+## Security headers
+
+Every response from the website carries a fixed set of security headers, whether it is a page, a file, `/api/status` or `/healthz`. They are added by `server/index.mjs`, a small wrapper around the server Astro builds, and defined in `server/security-headers.mjs`:
+
+| Header                         | Value                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| `Strict-Transport-Security`    | `max-age=31536000; includeSubDomains` (change or turn off with the `HSTS` variable)     |
+| `Content-Security-Policy`      | Scripts only from this site and Cloudflare Web Analytics; no inline scripts; no framing |
+| `X-Frame-Options`              | `DENY`                                                                                  |
+| `X-Content-Type-Options`       | `nosniff`                                                                               |
+| `Referrer-Policy`              | `strict-origin-when-cross-origin`                                                       |
+| `Permissions-Policy`           | Camera, microphone, location, payment and similar features off                          |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                           |
+| `Cross-Origin-Resource-Policy` | `same-origin`, except `cross-origin` for the share image and icons                      |
+
+Because the headers come from the app, they do not depend on Apache, Coolify or Cloudflare settings, and should not be added there as well. `Cross-Origin-Embedder-Policy` is left out on purpose: it would block the Cloudflare Web Analytics script and gives this site nothing in return.
+
+The policy only allows scripts served as files. `npm run check:html` fails the build if a page contains an inline script, and `npm run check:headers` starts the real server and checks the headers on each kind of response. Both run in CI. If a Cloudflare feature that injects inline scripts (such as Rocket Loader) is ever switched on, it will be blocked by the policy.
+
+`includeSubDomains` means browsers will only use HTTPS for every `*.cherrycreek.app` website, including the map. That is already the case through Cloudflare; `play.cherrycreek.app` is a Minecraft address, not a website, and is unaffected.
 
 ## Before going live
 
 - [ ] Confirm the Discord invite in `PUBLIC_DISCORD_URL` is permanent (set to never expire).
 - [ ] Add real screenshots (optional; the illustrations are fine until then).
 - [ ] Read `src/pages/privacy.astro` against how the server is really configured, in particular Apache and Cloudflare logging.
-- [ ] If the analytics provider ever changes from Cloudflare Web Analytics, update `src/pages/privacy.astro` and the Content Security Policy in the Apache example.
-- [ ] Copy the security headers from `deploy/apache-cherrycreek.app.conf.example` into the live vhost.
+- [ ] If the analytics provider ever changes from Cloudflare Web Analytics, update `src/pages/privacy.astro` and the Content Security Policy in `server/security-headers.mjs`.
 
 ## Accessibility and performance notes
 

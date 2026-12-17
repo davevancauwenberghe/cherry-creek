@@ -26,3 +26,4 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: 1
       - run: npm run check:html
+      - run: npm run check:headers
