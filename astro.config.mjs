@@ -25,6 +25,9 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Never inline scripts into the HTML: the Content Security Policy only
+    // allows scripts served as files (see server/security-headers.mjs).
+    build: { assetsInlineLimit: 0 },
     // Bundle server dependencies into dist/ so the runtime image needs no
     // node_modules at all.
     ssr: { noExternal: true },
