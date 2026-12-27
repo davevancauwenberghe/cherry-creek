@@ -62,7 +62,7 @@ src/
   assets/art/           Generated artwork (hero, map preview, camp scene, brand mark)
   assets/screenshots/   Drop real screenshots here
 scripts/generate-art.mjs  Draws the placeholder artwork
-deploy/                 Example Apache virtual host
+deploy/                 Apache virtual hosts for the site and the map, as deployed
 tests/                  Node test runner tests
 ```
 
@@ -160,7 +160,7 @@ The zone itself is set up as follows. None of this is in the repository, so chec
 - **Redirect rule:** `www.cherrycreek.app` → `https://cherrycreek.app` (301, query string kept).
 - **Cache rule:** pages on `cherrycreek.app` are cached at the edge for an hour, except `/api/*`, `/healthz` and error responses. Browsers still follow the site's own `Cache-Control`. **After a deploy, purge the cache** (Caching → Configuration → Purge Everything), or visitors may see the previous version for up to an hour.
 - **Bots:** Bot Fight Mode is off and no AI crawler is blocked; `robots.txt` comes from the site, not from Cloudflare.
-- **Authenticated Origin Pulls** is on; see [Apache](#4-apache).
+- **Authenticated Origin Pulls:** _Global_ is on (SSL/TLS → Origin Server → Authenticated Origin Pulls). Leave _Zone-level_ off: it only works with a certificate you upload, and switched on without one Cloudflare presents no certificate, so the site answers 525. See [Apache](#4-apache).
 
 ### 2. Container (Coolify)
 
@@ -191,11 +191,16 @@ Either way the handshake carries `PUBLIC_SERVER_ADDRESS`, exactly as a player's 
 
 ### 4. Apache
 
-`deploy/apache-cherrycreek.app.conf.example` is a complete virtual host: HTTPS with the Cloudflare Origin CA certificate, reverse proxy to the container and long-lived caching for fingerprinted assets. Security headers are not set there: the website sends them itself (see below). The file's header lists the commands; `apache2ctl configtest` is read-only, and `systemctl reload apache2` applies the change without dropping other sites.
+`deploy/` holds the virtual hosts as they run on the server:
 
-It adds a new vhost only. It does not modify the BlueMap vhost, the Minecraft server or any other site.
+- `apache-cherrycreek.app.conf.example`: HTTP → HTTPS redirect, HTTPS with the Cloudflare Origin CA certificate, the reverse proxy to the container, and a `www` vhost that redirects to the apex.
+- `apache-map.cherrycreek.app.conf.example`: the BlueMap vhost, proxying to `127.0.0.1:8100`. The website does not need it; it is here so the whole setup is written down.
 
-The vhost also requires Cloudflare's client certificate (Authenticated Origin Pulls). Because `play.cherrycreek.app` is DNS only on the same IP, the server's address is public; with this in place a request straight to that IP is refused instead of bypassing Cloudflare. Download the CA file as the comment in the vhost shows before reloading, and add the same three lines to the BlueMap vhost.
+Caching and security headers are not set in Apache: the website sends them itself (see below). Each file's header lists the commands; `apache2ctl configtest` is read-only, and `systemctl reload apache2` applies the change without dropping the other sites on the server.
+
+Every HTTPS vhost requires Cloudflare's client certificate (Authenticated Origin Pulls). Because `play.cherrycreek.app` is DNS only on the same IP, the server's address is public; with this in place a request straight to that IP is refused instead of bypassing Cloudflare. It relies on _Global_ Authenticated Origin Pulls in Cloudflare (see [DNS](#1-dns-cloudflare)), and on Cloudflare's CA file on disk: download it before reloading Apache. The current file is valid until November 2029. Keep `SSLVerifyClient` inside these vhosts, never global: other sites share the server.
+
+To check it, on the server: `curl -s -o /dev/null -w "%{http_code}\n" https://cherrycreek.app/` should print `200` (through Cloudflare), and `curl -sk --resolve cherrycreek.app:443:127.0.0.1 -o /dev/null -w "%{http_code}\n" https://cherrycreek.app/` should print `000` (refused without the certificate).
 
 ### 5. Verify
 
