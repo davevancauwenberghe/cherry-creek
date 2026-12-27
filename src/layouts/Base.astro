@@ -52,8 +52,11 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {
+      // A noindex page has no canonical URL of its own (the 404 page would
+      // otherwise point at /404, which is never served).
+      noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />
+    }
     <meta name="theme-color" content="#0D1518" />
     <meta name="color-scheme" content="dark" />
 
