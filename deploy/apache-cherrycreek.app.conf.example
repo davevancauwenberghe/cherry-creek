@@ -29,7 +29,21 @@
     SSLCertificateFile    /etc/ssl/cloudflare/cherrycreek.app.pem
     SSLCertificateKeyFile /etc/ssl/cloudflare/cherrycreek.app.key
 
-    # One canonical host.
+    # Authenticated Origin Pulls: only accept connections that present
+    # Cloudflare's client certificate, so nobody can reach the site directly
+    # on the server's IP and skip Cloudflare's WAF and cache. play.cherrycreek.app
+    # is DNS only and shares this IP, so the address is public.
+    # Requires Authenticated Origin Pulls to be on for the zone
+    # (SSL/TLS > Origin Server) and Cloudflare's CA certificate on disk:
+    #   sudo curl -fsSo /etc/ssl/cloudflare/authenticated_origin_pull_ca.pem \
+    #     https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem
+    # Add the same three lines to the BlueMap vhost (map.cherrycreek.app).
+    SSLVerifyClient require
+    SSLVerifyDepth 1
+    SSLCACertificateFile /etc/ssl/cloudflare/authenticated_origin_pull_ca.pem
+
+    # One canonical host. Cloudflare already redirects www at the edge; this
+    # is a fallback.
     RewriteEngine On
     RewriteCond %{HTTP_HOST} ^www\. [NC]
     RewriteRule ^ https://cherrycreek.app%{REQUEST_URI} [R=301,L]

@@ -152,6 +152,16 @@ Visitor -> Cloudflare -> Apache :443 (cherrycreek.app) -> 127.0.0.1:18082 -> con
 - `play.cherrycreek.app`: leave **DNS only**. Minecraft traffic cannot pass through Cloudflare's HTTP proxy.
 - `map.cherrycreek.app`: unchanged.
 
+The zone itself is set up as follows. None of this is in the repository, so check here before changing it in the dashboard:
+
+- **DNSSEC** is on. Cloudflare Registrar publishes the DS record itself.
+- **Mail:** the domain sends and receives none, so `v=spf1 -all`, a DMARC record with `p=reject` and a null MX (`0 .`) stop anyone sending mail as `@cherrycreek.app`.
+- **CAA:** Let's Encrypt, Google Trust Services and SSL.com; Cloudflare adds the authorities it uses itself.
+- **Redirect rule:** `www.cherrycreek.app` → `https://cherrycreek.app` (301, query string kept).
+- **Cache rule:** pages on `cherrycreek.app` are cached at the edge for an hour, except `/api/*`, `/healthz` and error responses. Browsers still follow the site's own `Cache-Control`. **After a deploy, purge the cache** (Caching → Configuration → Purge Everything), or visitors may see the previous version for up to an hour.
+- **Bots:** Bot Fight Mode is off and no AI crawler is blocked; `robots.txt` comes from the site, not from Cloudflare.
+- **Authenticated Origin Pulls** is on; see [Apache](#4-apache).
+
 ### 2. Container (Coolify)
 
 1. New resource from this repository, build pack **Dockerfile** (or **Docker Compose** using `docker-compose.yaml`).
@@ -184,6 +194,8 @@ Either way the handshake carries `PUBLIC_SERVER_ADDRESS`, exactly as a player's 
 `deploy/apache-cherrycreek.app.conf.example` is a complete virtual host: HTTPS with the Cloudflare Origin CA certificate, reverse proxy to the container and long-lived caching for fingerprinted assets. Security headers are not set there: the website sends them itself (see below). The file's header lists the commands; `apache2ctl configtest` is read-only, and `systemctl reload apache2` applies the change without dropping other sites.
 
 It adds a new vhost only. It does not modify the BlueMap vhost, the Minecraft server or any other site.
+
+The vhost also requires Cloudflare's client certificate (Authenticated Origin Pulls). Because `play.cherrycreek.app` is DNS only on the same IP, the server's address is public; with this in place a request straight to that IP is refused instead of bypassing Cloudflare. Download the CA file as the comment in the vhost shows before reloading, and add the same three lines to the BlueMap vhost.
 
 ### 5. Verify
 
