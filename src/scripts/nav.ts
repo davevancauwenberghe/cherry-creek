@@ -21,7 +21,9 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('click', (event) => {
   if (!(event.target as Element).closest('[data-nav]')) setMenu(false);
 });
-window.matchMedia('(min-width: 64rem)').addEventListener('change', () => setMenu(false));
+// Close the menu when the full navigation appears (Tailwind's xl breakpoint,
+// as in Nav.astro). Below that width the full row of links does not fit.
+window.matchMedia('(min-width: 80rem)').addEventListener('change', () => setMenu(false));
 
 // Highlight the section currently in view (home page only).
 const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];

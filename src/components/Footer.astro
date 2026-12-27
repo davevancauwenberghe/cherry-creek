@@ -3,6 +3,7 @@ import { rulesPublished } from '@/config/rules';
 import { site } from '@/config/site';
 import Brand from './Brand.astro';
 import CopyAddress from './CopyAddress.astro';
+import Icon from './Icon.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -19,13 +20,27 @@ const year = new Date().getFullYear();
       <h2 class="font-sans text-sm font-medium tracking-normal text-silver">Explore</h2>
       <ul class="mt-3 space-y-2.5">
         <li>
-          <a class="link" href={site.mapUrl} target="_blank" rel="noopener">
-            Interactive map<span class="sr-only"> (opens in a new tab)</span>
+          <a
+            class="link inline-flex items-center gap-1.5"
+            href={site.mapUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            <span>Interactive map</span>
+            <Icon name="external" size={14} class="opacity-70" />
+            <span class="sr-only">(opens in a new tab)</span>
           </a>
         </li>
         <li>
-          <a class="link" href={site.discordUrl} target="_blank" rel="noopener">
-            Discord<span class="sr-only"> (opens in a new tab)</span>
+          <a
+            class="link inline-flex items-center gap-1.5"
+            href={site.discordUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            <span>Discord</span>
+            <Icon name="external" size={14} class="opacity-70" />
+            <span class="sr-only">(opens in a new tab)</span>
           </a>
         </li>
         <li>

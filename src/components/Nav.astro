@@ -9,7 +9,7 @@ import Icon from './Icon.astro';
     <div class="flex h-15 items-center gap-2 pr-2 pl-4 sm:pl-5">
       <Brand />
 
-      <nav class="ml-auto hidden lg:block" aria-label="Main">
+      <nav class="ml-auto hidden xl:block" aria-label="Main">
         <ul class="flex items-center gap-0.5 text-[0.925rem]">
           {nav.map((item) => (
             <li>
@@ -27,7 +27,7 @@ import Icon from './Icon.astro';
           </li>
           <li>
             <a class="nav-link" href={site.discordUrl} target="_blank" rel="noopener">
-              Join Discord
+              Join the Discord
               <Icon name="external" size={14} class="opacity-60" />
               <span class="sr-only">(opens in a new tab)</span>
             </a>
@@ -35,13 +35,13 @@ import Icon from './Icon.astro';
         </ul>
       </nav>
 
-      <a href="/#join" class="btn btn-primary ml-auto min-h-10 px-4 py-2 lg:ml-2">
+      <a href="/#join" class="btn btn-primary ml-auto min-h-10 px-4 py-2 xl:ml-2">
         Play now
       </a>
 
       <button
         type="button"
-        class="grid size-10 place-items-center rounded-full text-snow transition-colors hover:bg-snow/10 lg:hidden"
+        class="grid size-10 place-items-center rounded-full text-snow transition-colors hover:bg-snow/10 xl:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-menu-toggle
@@ -52,7 +52,7 @@ import Icon from './Icon.astro';
       </button>
     </div>
 
-    <nav id="mobile-menu" class="mobile-menu lg:hidden" aria-label="Main" hidden>
+    <nav id="mobile-menu" class="mobile-menu xl:hidden" aria-label="Main" hidden>
       <ul class="border-t border-(--line) px-2 py-2">
         {nav.map((item) => (
           <li>
@@ -70,7 +70,7 @@ import Icon from './Icon.astro';
         </li>
         <li>
           <a class="mobile-link" href={site.discordUrl} target="_blank" rel="noopener">
-            Join Discord
+            Join the Discord
             <Icon name="external" size={16} class="opacity-60" />
             <span class="sr-only">(opens in a new tab)</span>
           </a>
