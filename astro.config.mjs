@@ -8,6 +8,20 @@ import { rulesPublished } from './src/config/rules.ts';
 // Canonical origin used for <link rel="canonical">, Open Graph and the sitemap.
 const site = process.env.SITE_URL || 'https://cherrycreek.app';
 
+/**
+ * Bundle server dependencies into dist/ so the runtime image needs no
+ * node_modules at all. Build only: in `astro dev` it would also pull
+ * CommonJS packages into Vite's ES module runner, which fails with
+ * "require is not defined".
+ * @returns {import('vite').Plugin}
+ */
+function bundleServerDependencies() {
+  return {
+    name: 'cherry-creek:bundle-server-dependencies',
+    config: (_, { command }) => (command === 'build' ? { ssr: { noExternal: true } } : {}),
+  };
+}
+
 export default defineConfig({
   site,
   // Pages are prerendered to static HTML. Only /api/status and /healthz run
@@ -24,13 +38,10 @@ export default defineConfig({
     }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), bundleServerDependencies()],
     // Never inline scripts into the HTML: the Content Security Policy only
     // allows scripts served as files (see server/security-headers.mjs).
     build: { assetsInlineLimit: 0 },
-    // Bundle server dependencies into dist/ so the runtime image needs no
-    // node_modules at all.
-    ssr: { noExternal: true },
   },
   server: { host: true },
 });
