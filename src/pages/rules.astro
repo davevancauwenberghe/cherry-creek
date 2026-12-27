@@ -43,10 +43,9 @@ import Page from '@/layouts/Page.astro';
   ) : (
     <p>
       The rules haven't been published here yet. For now, you'll find them in the{' '}
-      <a href={site.discordUrl} target="_blank" rel="noopener">
-        Cherry Creek Discord
-      </a>
-      , or ask an administrator.
+      {/* prettier-ignore */}
+      <a href={site.discordUrl} target="_blank" rel="noopener">Cherry Creek Discord</a>, or ask an
+      administrator.
     </p>
   )}
 </Page>

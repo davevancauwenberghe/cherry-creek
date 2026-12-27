@@ -30,19 +30,19 @@ cp .env.example .env    # optional: the defaults work
 npm run dev             # http://localhost:4321
 ```
 
-| Command                 | What it does                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `npm run dev`           | Development server with hot reload                                                        |
-| `npm run build`         | Production build into `dist/`                                                             |
-| `npm run preview`       | Run the production build locally (reads `.env`)                                           |
-| `npm run lint`          | ESLint                                                                                    |
-| `npm run check`         | Type-check Astro and TypeScript files                                                     |
-| `npm test`              | Unit tests for the status protocol, config and cache                                      |
-| `npm run format`        | Format with Prettier                                                                      |
-| `npm run check:html`    | After a build, fail on text glued to a link or bold text, or on an inline script          |
-| `npm run check:headers` | After a build, start the server and check every kind of response for the security headers |
-| `npm run validate`      | Lint, type-check, test, build and run both checks in one go                               |
-| `npm run art`           | Regenerate the placeholder artwork, favicon and social image                              |
+| Command                 | What it does                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Development server with hot reload                                                                                  |
+| `npm run build`         | Production build into `dist/`                                                                                       |
+| `npm run preview`       | Run the production build locally (reads `.env`)                                                                     |
+| `npm run lint`          | ESLint                                                                                                              |
+| `npm run check`         | Type-check Astro and TypeScript files                                                                               |
+| `npm test`              | Unit tests for the status protocol, config and cache                                                                |
+| `npm run format`        | Format with Prettier                                                                                                |
+| `npm run check:html`    | After a build, fail on text glued to a link or bold text, a space before punctuation after one, or an inline script |
+| `npm run check:headers` | After a build, start the server and check every kind of response for the security headers                           |
+| `npm run validate`      | Lint, type-check, test, build and run both checks in one go                                                         |
+| `npm run art`           | Regenerate the placeholder artwork, favicon and social image                                                        |
 
 ## Project layout
 
