@@ -1,8 +1,24 @@
+# Dependencies and build output
 node_modules/
 dist/
 .astro/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Environment
 .env
 .env.*
 !.env.example
+
+# Logs
 *.log
+
+# OS and editors
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal Claude Code settings (shared .claude/settings.json stays tracked)
+.claude/settings.local.json
