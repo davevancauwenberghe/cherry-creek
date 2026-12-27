@@ -1,0 +1,43 @@
+# Apache 2.4 virtual hosts for https://map.cherrycreek.app (BlueMap), as deployed.
+#
+# Proxies to BlueMap's web server on 127.0.0.1:8100. The website does not
+# need this file; it is here so the whole Cherry Creek setup on the server is
+# written down in one place. Authenticated Origin Pulls works as described in
+# apache-cherrycreek.app.conf.example.
+#
+#   sudo cp deploy/apache-map.cherrycreek.app.conf.example /etc/apache2/sites-available/map.cherrycreek.app.conf
+#   sudo apache2ctl configtest
+#   sudo a2ensite map.cherrycreek.app
+#   sudo systemctl reload apache2
+
+<VirtualHost *:80>
+    ServerName map.cherrycreek.app
+
+    Redirect permanent / https://map.cherrycreek.app/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName map.cherrycreek.app
+    <IfModule http2_module>
+        Protocols h2 http/1.1
+    </IfModule>
+
+    SSLEngine on
+    SSLCertificateFile    /etc/ssl/cloudflare/cherrycreek.app.pem
+    SSLCertificateKeyFile /etc/ssl/cloudflare/cherrycreek.app.key
+
+    # Authenticated Origin Pulls: only Cloudflare may connect.
+    SSLVerifyClient require
+    SSLVerifyDepth 1
+    SSLCACertificateFile /etc/ssl/cloudflare/authenticated_origin_pull_ca.pem
+
+    ProxyRequests Off
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    # Fail fast if BlueMap is down; no read timeout, map files can be large.
+    ProxyPass        / http://127.0.0.1:8100/ connectiontimeout=3
+    ProxyPassReverse / http://127.0.0.1:8100/
+
+    ErrorLog  ${APACHE_LOG_DIR}/cherrycreek-map-error.log
+    CustomLog ${APACHE_LOG_DIR}/cherrycreek-map-access.log combined
+</VirtualHost>
