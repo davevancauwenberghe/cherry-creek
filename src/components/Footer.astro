@@ -5,7 +5,11 @@ import Brand from './Brand.astro';
 import CopyAddress from './CopyAddress.astro';
 import Icon from './Icon.astro';
 
-const year = new Date().getFullYear();
+// The site launched in 2026. Pages are built ahead of time, so the current
+// year here is the year of the build: deploy once in a new year to update it.
+const launched = 2026;
+const built = new Date().getFullYear();
+const years = built > launched ? `${launched}–${built}` : `${launched}`;
 ---
 
 <footer class="border-t border-(--line) bg-ink">
@@ -83,7 +87,7 @@ const year = new Date().getFullYear();
   <div class="border-t border-(--line)">
     <div class="shell flex flex-col gap-2 py-6 text-sm text-silver md:flex-row md:justify-between md:gap-8">
       <p>
-        © {year} {site.name}
+        © {years} {site.name}
       </p>
       <p class="max-w-2xl md:text-right">
         Cherry Creek is an independent community project. It is not affiliated with or endorsed by
